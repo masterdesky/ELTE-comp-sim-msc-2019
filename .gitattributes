@@ -11,6 +11,8 @@
 "Project 1/notebooks/img_src/mars.jpg" filter=lfs diff=lfs merge=lfs -text
 "Project 1/notebooks/img_src/mercury.jpg" filter=lfs diff=lfs merge=lfs -text
 "Project 1/notebooks/img_src/moon.jpg" filter=lfs diff=lfs merge=lfs -text
+"Project 1/notebooks/img_src/moon2.jpg" filter=lfs diff=lfs merge=lfs -text
+"Project 1/notebooks/img_src/moon4k.jpg" filter=lfs diff=lfs merge=lfs -text
 "Project 1/notebooks/img_src/neptune.jpg" filter=lfs diff=lfs merge=lfs -text
 "Project 1/notebooks/img_src/saturn.jpg" filter=lfs diff=lfs merge=lfs -text
 "Project 1/notebooks/img_src/saturn_ring_alpha.png" filter=lfs diff=lfs merge=lfs -text
