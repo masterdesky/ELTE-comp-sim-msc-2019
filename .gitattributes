@@ -20,3 +20,4 @@
 "Project 1/notebooks/img_src/uranus.jpg" filter=lfs diff=lfs merge=lfs -text
 "Project 1/notebooks/img_src/venus_atmosphere.jpg" filter=lfs diff=lfs merge=lfs -text
 "Project 1/notebooks/img_src/venus_surface.jpg" filter=lfs diff=lfs merge=lfs -text
+**/_img/** filter=lfs diff=lfs merge=lfs -text
