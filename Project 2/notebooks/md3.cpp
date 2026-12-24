@@ -4,6 +4,7 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include "trajectory.h"
 using namespace std;
 
 // Simulation parameters
@@ -274,49 +275,36 @@ double instantaneousTemperature() {
     return sum / (3 * (N - 1));
 }
 
-int main(int argc, char* argv[]) {
+int main(int argc, char* argv[]) try {
+    if (argc != 9 || (string(argv[1]) != "bounded" && string(argv[1]) != "periodic"))
+        throw invalid_argument("Expected md3 arguments with bounded or periodic boundaries");
 
     boundary = argv[1];             // Mode for boundary conditions
-    int n = atoi(argv[2]);          // Number of steps
-    N = atoi(argv[3]);              // Number of particles
-    rho = atof(argv[4]);            // Density (number per unit volume)
-    T = atof(argv[5]);              // Temperature
-    rCutOff = atof(argv[6]);        // Cut-off on Lennard-Jones potential and force
-    rMax = atof(argv[7]);           // Maximum separation to include in pair list
-    updateInterval = atoi(argv[8]); // Number of time steps between updates of pair list
+    int n = positive<int>(argv[2]);          // Number of steps
+    N = positive<int>(argv[3]);              // Number of particles
+    rho = positive<double>(argv[4]);            // Density (number per unit volume)
+    T = positive<double>(argv[5]);              // Temperature
+    rCutOff = positive<double>(argv[6]);        // Cut-off on Lennard-Jones potential and force
+    rMax = positive<double>(argv[7]);           // Maximum separation to include in pair list
+    updateInterval = positive<int>(argv[8]); // Number of time steps between updates of pair list
 
+    if (N < 2)
+        throw invalid_argument("At least two particles are required");
+    if (rMax < rCutOff)
+        throw invalid_argument("Pair radius must cover the force cutoff");
     initialize();
     updatePairList();
     updatePairSeparations();
     computeAccelerations();
     double dt = 0.01;
 
-    ofstream file("..\\out\\md3.dat");
+    auto file = trajectory("md3.dat", n, N, L);
     for (int i = 0; i < n; i++) {
 
         Energy_current = 0;
         Virial = 0;
         velocityVerlet(dt);
-        for(int j = 0; j < N; j++) {
-            for(int k = 0; k < 3; k++) {
-                file << r[j][k] << '\t';
-            }
-            for(int k = 0; k < 3; k++) {
-                file << v[j][k] << '\t';
-            }
-            for(int k = 0; k < 3; k++) {
-                file << a[j][k] << '\t';
-            }
-        }
-
-        // Current energy
-        file << Energy_current << '\t';
-
-        // Virial
-        file << Virial << '\t';
-
-        // Temperature
-        file << instantaneousTemperature() << '\n';
+        writeFrame(file, N, r, v, a, Energy_current, Virial, instantaneousTemperature());
 
         if (i % 200 == 0)
             rescaleVelocities();
@@ -326,4 +314,7 @@ int main(int argc, char* argv[]) {
         }
     }
     file.close();
+} catch (const exception& error) {
+    cerr << error.what() << '\n';
+    return 1;
 }
